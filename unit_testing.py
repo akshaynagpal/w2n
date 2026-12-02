@@ -1,4 +1,9 @@
+import os
+import runpy
+import sys
+import types
 import unittest
+import warnings
 from word2number import w2n
 
 
@@ -43,6 +48,29 @@ class TestW2N(unittest.TestCase):
         self.assertRaises(ValueError, w2n.word_to_num, 'thousand million')
         self.assertRaises(ValueError, w2n.word_to_num, 'one billion point two million twenty three thousand and forty nine point two three six nine')
         self.assertRaises(ValueError, w2n.word_to_num, 112)
+
+    def test_setup_license_spdx(self):
+        captured = {}
+        fake_setuptools = types.ModuleType('setuptools')
+        fake_setuptools.setup = lambda **kwargs: captured.update(kwargs)
+        repo_dir = os.path.dirname(os.path.abspath(__file__))
+        setup_path = os.path.join(repo_dir, 'setup.py')
+        had_setuptools = 'setuptools' in sys.modules
+        prev_setuptools = sys.modules.get('setuptools')
+        prev_cwd = os.getcwd()
+        try:
+            os.chdir(repo_dir)
+            sys.modules['setuptools'] = fake_setuptools
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore')
+                runpy.run_path(setup_path)
+        finally:
+            if had_setuptools:
+                sys.modules['setuptools'] = prev_setuptools
+            else:
+                sys.modules.pop('setuptools', None)
+            os.chdir(prev_cwd)
+        self.assertEqual(captured.get('license'), 'MIT')
 
 if __name__ == '__main__':
     unittest.main()

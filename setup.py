@@ -13,7 +13,7 @@ setup(
   name = 'word2number',
   packages = ['word2number'],  # this must be the same as the name above
   version = '1.1',
-  license=open('LICENSE.txt').read(),
+  license='MIT',
   description = 'Convert number words eg. three hundred and forty two to numbers (342).',
   author = 'Akshay Nagpal',
   author_email = 'akshay2626@gmail.com',
