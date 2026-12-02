@@ -111,15 +111,20 @@ output: double
 """
 
 
-def get_decimal_sum(decimal_digit_words):
+def _decimal_digits(decimal_digit_words):
     decimal_number_str = []
     for dec_word in decimal_digit_words:
-        if(dec_word not in decimal_words):
-            return 0
-        else:
-            decimal_number_str.append(american_number_system[dec_word])
-    final_decimal_string = '0.' + ''.join(map(str,decimal_number_str))
-    return float(final_decimal_string)
+        if dec_word not in decimal_words:
+            return None
+        decimal_number_str.append(str(american_number_system[dec_word]))
+    return ''.join(decimal_number_str)
+
+
+def get_decimal_sum(decimal_digit_words):
+    digits = _decimal_digits(decimal_digit_words)
+    if digits is None:
+        return 0
+    return float('0.' + digits)
 
 
 """
@@ -211,7 +216,8 @@ def word_to_num(number_sentence):
 
     # adding decimal part to total_sum (if exists)
     if len(clean_decimal_numbers) > 0:
-        decimal_sum = get_decimal_sum(clean_decimal_numbers)
-        total_sum += decimal_sum
+        decimal_digits = _decimal_digits(clean_decimal_numbers)
+        if decimal_digits is not None:
+            total_sum = float('{}.{}'.format(total_sum, decimal_digits))
 
     return total_sum
